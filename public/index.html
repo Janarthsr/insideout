@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insideout — idea + image to video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9e7e2;--panel:#f6f5f1;--ink:#16181c;--mute:#6b6e74;--line:#cfccc4;--acc:#2a3cff;--ok:#0c7a43;--err:#c4291c}
+@media (prefers-color-scheme:dark){:root{--bg:#111215;--panel:#1a1c21;--ink:#eceae4;--mute:#8d9097;--line:#2c2f36;--acc:#6f7bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;margin:0}
+.app{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:28px 24px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.sub{color:var(--mute);margin:-8px 0 0}
+label{display:block;font-weight:500;margin-bottom:6px}
+textarea,select,input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{aspect-ratio:4/3;border:1.5px dashed var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--mute);cursor:pointer;background-size:cover;background-position:center;position:relative;font-size:13px;padding:6px}
+.drop.has{border-style:solid;color:transparent}
+.drop button{position:absolute;top:4px;right:4px;display:none;background:var(--ink);color:var(--bg);border:0;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.drop.has button{display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:13px;font:700 16px "Bricolage Grotesque",sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 12px;font:500 14px Inter;border-radius:6px;cursor:pointer}
+.chk{display:flex;gap:8px;align-items:center}
+.chk label{margin:0;font-weight:400}
+main{padding:28px;display:flex;flex-direction:column;gap:20px}
+.stage{background:#000;border-radius:8px;min-height:340px;display:grid;place-items:center;color:#9a9da4;overflow:hidden}
+.stage video{width:100%;max-height:70vh;display:block}
+.bar{width:60%;height:4px;background:#333;border-radius:2px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:30%;background:var(--acc);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.msg{padding:20px;text-align:center}
+.err{color:#ff8a80}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.hist figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer}
+.hist video{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;background:#000}
+.hist figcaption{padding:8px 10px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+#login{max-width:420px;margin:12vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:12px}
+body:not(.authed) .app{display:none}body.authed #login{display:none}
+.out{align-self:flex-start}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Insideout</h1>
+  <p class="sub">Sign in with your email. We send you a link, no password.</p>
+  <input type="text" id="email" placeholder="you@email.com" autocomplete="email">
+  <button class="btn" id="send" type="button">Send sign-in link</button>
+  <p class="sub" id="lmsg"></p>
+</div>
+<div class="app">
+<aside>
+  <div><h1>Insideout</h1></div>
+  <p class="sub">Drop in a still, describe the shot, get a clip.</p>
+
+  <div>
+    <label>Start frame and end frame (optional)</label>
+    <div class="drops">
+      <div class="drop" id="d0" tabindex="0" role="button" aria-label="Add start frame">Start frame<button type="button" aria-label="Remove">×</button></div>
+      <div class="drop" id="d1" tabindex="0" role="button" aria-label="Add end frame">End frame<button type="button" aria-label="Remove">×</button></div>
+    </div>
+    <input id="f0" type="file" accept="image/*" hidden><input id="f1" type="file" accept="image/*" hidden>
+  </div>
+
+  <div>
+    <label for="idea">Your idea</label>
+    <textarea id="idea" placeholder="a girl walks through neon rain, camera follows from behind"></textarea>
+    <button class="ghost" id="enh" type="button" style="margin-top:8px">Write a cinematic prompt</button>
+  </div>
+
+  <div>
+    <label for="model">Model</label>
+    <select id="model"></select>
+  </div>
+  <div class="row">
+    <div><label for="dur">Length</label><select id="dur"></select></div>
+    <div><label for="res">Quality</label><select id="res"></select></div>
+    <div><label for="ar">Shape</label><select id="ar"></select></div>
+    <div class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="aud"><label for="aud">Sound</label></div>
+  </div>
+
+  <button class="btn" id="go">Generate video</button>
+  <button class="ghost out" id="out" type="button">Sign out</button>
+</aside>
+
+<main>
+  <div class="stage" id="stage"><div class="msg">Your clip shows up here. Generation takes 30 seconds to a few minutes.</div></div>
+  <h2 style="font-size:20px" id="hh" hidden>This session</h2>
+  <div class="hist" id="hist"></div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const files=[null,null];
+let models=[], sb, session;
+
+async function boot(){
+  const cfg=await (await fetch('/api/config')).json();
+  sb=supabase.createClient(cfg.url,cfg.anon);
+  const {data}=await sb.auth.getSession(); setSession(data.session);
+  sb.auth.onAuthStateChange((_e,s)=>setSession(s));
+}
+function setSession(s){
+  session=s; document.body.classList.toggle('authed',!!s);
+  if(s){ loadModels(); loadGallery(); }
+}
+const api=(path,opt={})=>fetch(path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+session.access_token}});
+const json=async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||'Request failed'); return j;};
+
+$('#send').onclick=async()=>{
+  const email=$('#email').value.trim(); if(!email)return;
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});
+  $('#lmsg').textContent=error?error.message:'Check your inbox and open the link.';
+};
+$('#out').onclick=()=>sb.auth.signOut();
+
+[0,1].forEach(i=>{
+  const d=$('#d'+i), f=$('#f'+i);
+  const open=()=>f.click();
+  d.onclick=e=>{ if(e.target.tagName!=='BUTTON') open(); };
+  d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();open();} };
+  f.onchange=()=>{ const x=f.files[0]; if(!x)return; files[i]=x; d.style.backgroundImage=`url(${URL.createObjectURL(x)})`; d.classList.add('has'); };
+  d.querySelector('button').onclick=e=>{ e.stopPropagation(); files[i]=null; f.value=''; d.style.backgroundImage=''; d.classList.remove('has'); };
+});
+
+const fill=(el,arr,fmt=x=>x)=>{ el.innerHTML=(arr||[]).map(v=>`<option value="${v}">${fmt(v)}</option>`).join(''); };
+function applyModel(){
+  const m=models.find(x=>x.id===$('#model').value); if(!m)return;
+  fill($('#dur'),m.supported_durations,v=>v+'s');
+  fill($('#res'),m.supported_resolutions);
+  fill($('#ar'),m.supported_aspect_ratios);
+}
+async function loadModels(){
+  if(models.length) return;
+  try{
+    models=await (await fetch('/api/models')).json();
+    $('#model').innerHTML=models.map(m=>`<option value="${m.id}">${m.name||m.id}</option>`).join('');
+    $('#model').onchange=applyModel; applyModel();
+  }catch{ $('#stage').innerHTML='<div class="msg err">Could not load models.</div>'; }
+}
+
+$('#enh').onclick=async()=>{
+  const idea=$('#idea').value.trim(); if(!idea)return;
+  const b=$('#enh'); b.disabled=true; b.textContent='Writing…';
+  try{
+    const j=await json(await api('/api/enhance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,hasImage:!!files[0]})}));
+    $('#idea').value=j.prompt;
+  }catch(e){ alert(e.message); }
+  b.disabled=false; b.textContent='Write a cinematic prompt';
+};
+
+async function uploadFrame(file){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  const path=`${session.user.id}/${crypto.randomUUID()}.${ext}`;
+  const {error}=await sb.storage.from('frames').upload(path,file,{contentType:file.type});
+  if(error) throw error;
+  return sb.storage.from('frames').getPublicUrl(path).data.publicUrl;
+}
+
+$('#go').onclick=async()=>{
+  const idea=$('#idea').value.trim();
+  if(!idea && !files[0]){ alert('Add an idea or a start frame.'); return; }
+  const go=$('#go'); go.disabled=true; go.textContent='Generating…';
+  $('#stage').innerHTML='<div class="msg">Rendering your clip<div class="bar" style="margin:14px auto 0"><i></i></div></div>';
+  try{
+    const frames=[];
+    for(const f of files) if(f) frames.push(await uploadFrame(f));
+    const j=await json(await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      prompt: idea||'Animate this image with natural, cinematic motion',
+      model:$('#model').value, duration:$('#dur').value, resolution:$('#res').value,
+      aspect_ratio:$('#ar').value, generate_audio:$('#aud').checked, frames })}));
+    await poll(j.id);
+  }catch(e){ $('#stage').innerHTML=`<div class="msg err"></div>`; $('#stage .err').textContent=e.message; }
+  go.disabled=false; go.textContent='Generate video';
+};
+
+async function poll(id){
+  for(let n=0;n<120;n++){
+    await new Promise(r=>setTimeout(r,6000));
+    const j=await json(await api('/api/jobs?id='+id));
+    if(j.status==='completed'){ play(j.url); loadGallery(); return; }
+    if(['failed','cancelled','expired'].includes(j.status)) throw new Error(j.error||('Job '+j.status));
+  }
+  throw new Error('Timed out waiting for the video.');
+}
+const play=url=>{ $('#stage').innerHTML=`<video src="${url}" controls autoplay loop playsinline></video>`; };
+
+async function loadGallery(){
+  try{
+    const list=await json(await api('/api/jobs'));
+    $('#hh').hidden=!list.length; $('#hh').textContent='Your clips';
+    $('#hist').innerHTML='';
+    list.forEach(c=>{
+      const fig=document.createElement('figure');
+      fig.innerHTML='<video muted preload="metadata"></video><figcaption></figcaption>';
+      fig.querySelector('video').src=c.url;
+      fig.querySelector('figcaption').textContent=c.prompt||'Image animation';
+      fig.onclick=()=>play(c.url);
+      $('#hist').append(fig);
+    });
+  }catch{}
+}
+boot();
+</script>
+</body>
+</html>

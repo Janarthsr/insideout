@@ -138,7 +138,7 @@ $('#out').onclick=()=>sb.auth.signOut();
 const fill=(el,arr,fmt=x=>x)=>{ el.innerHTML=(arr||[]).map(v=>`<option value="${v}">${fmt(v)}</option>`).join(''); };
 function applyModel(){
   const m=models.find(x=>x.id===$('#model').value); if(!m)return;
-  fill($('#dur'),m.supported_durations,v=>v+'s');
+  fill($('#dur'),m.supported_durations,v=>Number(v)<0?'Auto':v+'s');
   fill($('#res'),m.supported_resolutions);
   fill($('#ar'),m.supported_aspect_ratios);
 }
@@ -179,7 +179,7 @@ $('#go').onclick=async()=>{
     for(const f of files) if(f) frames.push(await uploadFrame(f));
     const j=await json(await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       prompt: idea||'Animate this image with natural, cinematic motion',
-      model:$('#model').value, duration:$('#dur').value, resolution:$('#res').value,
+      model:$('#model').value, duration:Number($('#dur').value)<0?'':$('#dur').value, resolution:$('#res').value,
       aspect_ratio:$('#ar').value, generate_audio:$('#aud').checked, frames })}));
     await poll(j.id);
   }catch(e){ $('#stage').innerHTML=`<div class="msg err"></div>`; $('#stage .err').textContent=e.message; }

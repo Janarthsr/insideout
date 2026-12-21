@@ -1,16 +1,10 @@
 # 🎬 Insideout — Ideas Deserve to Move.
 
-\<p align="center">
-&#x20; \<strong>Transform imagination into motion with AI.\</strong>
-&#x20; \<br/>
-&#x20; An intelligent video creation platform that turns text prompts and static images into cinematic video experiences.
-&#x20; \<br/>\<br/>
-&#x20; \<a href="[https://insideout-dun.vercel.app/](https://insideout-dun.vercel.app/)">🚀 Live Application\</a>
-&#x20; \&nbsp; • \&nbsp;
-&#x20; \<a href="#features">Features\</a>
-&#x20; \&nbsp; • \&nbsp;
-&#x20; \<a href="#getting-started">Getting Started\</a>
-\</p>
+### Transform imagination into motion with AI.
+
+An intelligent AI-powered video creation platform that transforms text prompts and static images into cinematic video experiences.
+
+**[🚀 Live Application](https://insideout-dun.vercel.app/)** · **[✨ Features](#features)** · **[🛠️ Getting Started](#getting-started)**
 
 ---
 
@@ -36,37 +30,31 @@ Whether you're a creator, storyteller, or simply exploring the possibilities of 
 
 A streamlined interface designed to make AI video generation simple and intuitive.
 
-\<p align="center">
-&#x20; \<img src="assets/interface.webp" width="380" alt="Insideout AI video generation workspace"/>
-\</p>
+![Insideout AI Video Generation Interface](assets/interface.webp)
 
 ### Secure & Passwordless Authentication
 
 Sign in effortlessly using email-based magic-link authentication powered by Supabase.
 
-\<p align="center">
-&#x20; \<img src="assets/SignIN.webp" width="850" alt="Insideout sign-in interface"/>
-\</p>
+![Insideout Sign In Interface](assets/SignIN.webp)
 
-\<p align="center">
-&#x20; \<img src="assets/mail.webp" width="850" alt="Supabase email authentication"/>
-\</p>
+![Supabase Email Authentication](assets/mail.webp)
 
 ---
 
 ## 🚀 Features
 
-| Feature                        | Description                                             |
-| ------------------------------ | ------------------------------------------------------- |
-| 🎥 Text-to-Video               | Generate videos from creative text descriptions.        |
-| 🖼️ Image-to-Video             | Bring static images to life with AI-generated motion.   |
-| 🎞️ Start & End Frames         | Use reference frames to guide video generation.         |
-| ✨ AI Prompt Enhancement        | Transform simple ideas into detailed cinematic prompts. |
-| 🤖 Multiple AI Models          | Choose from available video-generation models.          |
-| ⚙️ Custom Generation Settings  | Configure duration, resolution, and aspect ratio.       |
-| 🔊 Audio Generation            | Enable audio generation where supported.                |
-| 🗂️ Personal Video Gallery     | Revisit previously generated video creations.           |
-| 🔐 Passwordless Authentication | Secure email-based login using Supabase.                |
+| Feature | Description |
+|---|---|
+| 🎥 Text-to-Video | Generate videos from creative text descriptions. |
+| 🖼️ Image-to-Video | Bring static images to life with AI-generated motion. |
+| 🎞️ Start & End Frames | Use reference frames to guide video generation. |
+| ✨ AI Prompt Enhancement | Transform simple ideas into detailed cinematic prompts. |
+| 🤖 Multiple AI Models | Choose from available video-generation models. |
+| ⚙️ Custom Generation Settings | Configure duration, resolution, and aspect ratio. |
+| 🔊 Audio Generation | Enable audio generation where supported. |
+| 🗂️ Personal Video Gallery | Revisit previously generated video creations. |
+| 🔐 Passwordless Authentication | Secure email-based login using Supabase. |
 
 ---
 
@@ -102,47 +90,47 @@ Insideout combines a lightweight frontend, serverless API endpoints, AI services
 
 ### Technology Stack
 
-| Technology               | Purpose                            |
-| ------------------------ | ---------------------------------- |
-| HTML5                    | Frontend structure                 |
-| CSS3                     | Styling and responsive interface   |
-| JavaScript               | Application logic and interactions |
-| Supabase                 | Authentication and cloud storage   |
-| OpenRouter               | AI prompt enhancement integration  |
-| AI Video Generation APIs | Video generation                   |
-| Vercel                   | Hosting and serverless deployment  |
+| Technology | Purpose |
+|---|---|
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive interface |
+| JavaScript | Application logic and interactions |
+| Supabase | Authentication and cloud storage |
+| OpenRouter | AI prompt enhancement integration |
+| AI Video Generation APIs | Video generation |
+| Vercel | Hosting and serverless deployment |
 
 ### Architecture Flow
 
 ```text
-          USER
-            |
-            v
-     INSIDEOUT FRONTEND
-       HTML / CSS / JS
-            |
-     +------+------+
-     |             |
-     v             v
-  SUPABASE      VERCEL API
-  AUTH &        ENDPOINTS
-  STORAGE          |
-              +----+-----+
-              |          |
-              v          v
-          AI PROMPT   VIDEO MODEL
-          ENHANCEMENT GENERATION
-              |          |
-              +----+-----+
+                 USER
                    |
                    v
-             JOB TRACKING
+          INSIDEOUT FRONTEND
+             HTML / CSS / JS
                    |
-                   v
-             VIDEO PREVIEW
-                   |
-                   v
-             PERSONAL GALLERY
+             +-----+-----+
+             |           |
+             v           v
+          SUPABASE    VERCEL API
+          AUTH &      ENDPOINTS
+          STORAGE         |
+                     +----+----+
+                     |         |
+                     v         v
+                 AI PROMPT   VIDEO MODEL
+                 ENHANCEMENT GENERATION
+                     |         |
+                     +----+----+
+                          |
+                          v
+                    JOB TRACKING
+                          |
+                          v
+                    VIDEO PREVIEW
+                          |
+                          v
+                    PERSONAL GALLERY
 ```
 
 ---
@@ -157,7 +145,7 @@ Want to run Insideout locally? Follow these steps.
 - A Supabase account
 - An OpenRouter API key
 - Access to a compatible AI video-generation service
-- A Vercel account for deployment
+- Vercel CLI
 
 ### 1. Clone the Repository
 
@@ -195,7 +183,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 PROMPT_MODEL=your_prompt_model
 ```
 
-Keep all secret credentials private. Never commit your actual `.env` file to GitHub.
+**Security:** Keep all secret credentials private. Never commit your actual `.env` file to GitHub or expose your service-role key in frontend code.
 
 ### 5. Run Locally
 
@@ -223,7 +211,9 @@ To deploy your own instance:
 
 ## 🔮 Future Roadmap
 
-Insideout is continuously evolving. Potential improvements include:
+Insideout is continuously evolving.
+
+Potential improvements include:
 
 - [ ] Expanded AI video model integrations.
 - [ ] Video download and export functionality.
@@ -235,7 +225,7 @@ Insideout is continuously evolving. Potential improvements include:
 
 ---
 
-## 🔐 Security
+## 🔐 Security & Privacy
 
 - Passwordless authentication through Supabase.
 - Authenticated API requests using user access tokens.
@@ -263,8 +253,14 @@ If you're interested in improving Insideout:
 
 **Janarth S R**
 
-Building at the intersection of Artificial Intelligence, creative technology, and intuitive user experiences.
+Exploring the intersection of Artificial Intelligence, creative technology, and intuitive product experiences.
 
 ---
 
-\<p align="center">   \<strong>INSIDEOUT\</strong>   \<br/>   \<i>From imagination to creation. From stillness to motion.\</i>   \<br/>\<br/>   ⭐ If you find this project interesting, consider starring the repository! \</p>
+<p align="center">
+  <strong>INSIDEOUT</strong>
+  <br/>
+  <em>From imagination to creation. From stillness to motion.</em>
+  <br/><br/>
+  ⭐ If you find this project interesting, consider starring the repository!
+</p>

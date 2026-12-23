@@ -1,266 +1,143 @@
-# 🎬 Insideout — Ideas Deserve to Move.
+<div align="center">
 
-### Transform imagination into motion with AI.
+# Insideout
 
-An intelligent AI-powered video creation platform that transforms text prompts and static images into cinematic video experiences.
+**Turn an idea and a few images into short AI videos.**
 
-**[🚀 Live Application](https://insideout-dun.vercel.app/)** · **[✨ Features](#features)** · **[🛠️ Getting Started](#getting-started)**
+[Live demo](https://insideout-dun.vercel.app) · [Report a bug](../../issues) · [Request a feature](../../issues)
 
----
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-black)
+![Supabase](https://img.shields.io/badge/backend-Supabase-3ecf8e)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
+![Good first issues](https://img.shields.io/badge/good%20first%20issues-open-purple)
 
-## ✨ Overview
+</div>
 
-**Insideout** is an AI-powered creative platform designed to bridge the gap between imagination and visual storytelling.
+<!-- Add a screenshot or a short demo GIF here. Projects with a visual get far more stars and contributors. -->
+<!-- ![Insideout demo](demo.gif) -->
 
-What if a simple idea or a single image could become a cinematic video?
+## What it does
 
-Insideout makes that possible by combining AI-powered prompt enhancement, image-to-video generation, and an intuitive creative workspace.
+Describe a shot, optionally add a start frame and an end frame, pick a model, and get a video clip. A one-click prompt writer turns a rough idea into a detailed cinematic prompt.
 
-Users can describe a scene, upload reference frames, customize generation settings, and transform their concepts into dynamic visual content.
+- **Image to video and text to video**
+- **Prompt writer** for subject, action, camera, lighting and mood
+- **Live model list** with options that change per model
+- **Magic-link login**, no passwords
+- **Personal gallery** of saved clips
 
-Whether you're a creator, storyteller, or simply exploring the possibilities of generative AI, Insideout gives your ideas a way to move.
+## Contributors wanted
 
-**Imagine it. Describe it. Watch it move.**
+This is a small, readable codebase: plain HTML and JavaScript plus a few serverless functions. No framework, no build step, so it is a friendly place for a first open-source contribution.
 
----
+**Pick something:**
 
-## 📸 Application Preview
+- [ ] Download button for finished clips *(good first issue)*
+- [ ] Camera-motion presets, such as zoom in, pan left and orbit *(good first issue)*
+- [ ] Show the estimated cost before you click Generate *(good first issue)*
+- [ ] Delete a clip from the gallery
+- [ ] Per-user daily clip limit
+- [ ] Prompt templates gallery
+- [ ] Better mobile layout
+- [ ] Dark/light theme toggle
+- [ ] Add another video provider besides OpenRouter
+- [ ] Tests for the API routes
 
-### The Creative Workspace
+Check the [Issues](../../issues) tab for the latest list. If your idea isn't there, open an issue and let's talk.
 
-A streamlined interface designed to make AI video generation simple and intuitive.
+## How to contribute
 
-![Insideout AI Video Generation Interface](assets/interface.webp)
+1. **Fork** this repo and clone your fork.
+2. Create a branch: `git checkout -b feature/my-change`
+3. Make your change. Keep it small and focused.
+4. Test it locally (see [Run locally](#run-locally)).
+5. Commit with a clear message and push your branch.
+6. Open a **Pull Request** and describe what changed and why. A screenshot helps for UI changes.
 
-### Secure & Passwordless Authentication
+New to open source? Look for the **good first issue** label, and ask questions in the issue. No question is too small.
 
-Sign in effortlessly using email-based magic-link authentication powered by Supabase.
+**Guidelines:** keep PRs small, don't commit secrets or `.env` files, and be kind and respectful in discussions.
 
-![Insideout Sign In Interface](assets/SignIN.webp)
+## Tech stack
 
-![Supabase Email Authentication](assets/mail.webp)
-
----
-
-## 🚀 Features
-
-| Feature | Description |
+| Layer | Tool |
 |---|---|
-| 🎥 Text-to-Video | Generate videos from creative text descriptions. |
-| 🖼️ Image-to-Video | Bring static images to life with AI-generated motion. |
-| 🎞️ Start & End Frames | Use reference frames to guide video generation. |
-| ✨ AI Prompt Enhancement | Transform simple ideas into detailed cinematic prompts. |
-| 🤖 Multiple AI Models | Choose from available video-generation models. |
-| ⚙️ Custom Generation Settings | Configure duration, resolution, and aspect ratio. |
-| 🔊 Audio Generation | Enable audio generation where supported. |
-| 🗂️ Personal Video Gallery | Revisit previously generated video creations. |
-| 🔐 Passwordless Authentication | Secure email-based login using Supabase. |
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Vercel serverless functions (Node.js) |
+| Auth, database, storage | Supabase |
+| Video and prompt models | OpenRouter API |
+| Hosting | Vercel |
 
----
+## How it works
 
-## ⚡ How It Works
+1. The user signs in with a Supabase magic link.
+2. Start and end frames upload from the browser to Supabase Storage.
+3. `/api/generate` checks the session, then submits a job to the OpenRouter video API and records it in the `jobs` table.
+4. The browser polls `/api/jobs`. When the job finishes, the server saves the video to a private bucket and returns a signed URL.
 
-Insideout follows a simple creative workflow:
+API keys never reach the browser, and Row Level Security keeps each user's jobs private.
 
-**01 — Describe**
+## Project structure
 
-Enter your creative idea or upload a reference image.
-
-**02 — Enhance**
-
-Use AI-powered prompt enhancement to develop a more detailed cinematic description.
-
-**03 — Customize**
-
-Select the available AI model, video duration, resolution, aspect ratio, and audio preferences.
-
-**04 — Generate**
-
-Submit your request and let the AI video-generation service process your creation.
-
-**05 — Experience**
-
-Preview your generated video and revisit your previous creations through your personal gallery.
-
----
-
-## 🏗️ System Architecture
-
-Insideout combines a lightweight frontend, serverless API endpoints, AI services, and cloud infrastructure.
-
-### Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| HTML5 | Frontend structure |
-| CSS3 | Styling and responsive interface |
-| JavaScript | Application logic and interactions |
-| Supabase | Authentication and cloud storage |
-| OpenRouter | AI prompt enhancement integration |
-| AI Video Generation APIs | Video generation |
-| Vercel | Hosting and serverless deployment |
-
-### Architecture Flow
-
-```text
-                 USER
-                   |
-                   v
-          INSIDEOUT FRONTEND
-             HTML / CSS / JS
-                   |
-             +-----+-----+
-             |           |
-             v           v
-          SUPABASE    VERCEL API
-          AUTH &      ENDPOINTS
-          STORAGE         |
-                     +----+----+
-                     |         |
-                     v         v
-                 AI PROMPT   VIDEO MODEL
-                 ENHANCEMENT GENERATION
-                     |         |
-                     +----+----+
-                          |
-                          v
-                    JOB TRACKING
-                          |
-                          v
-                    VIDEO PREVIEW
-                          |
-                          v
-                    PERSONAL GALLERY
+```
+api/
+  _lib.js        auth check and Supabase client
+  config.js      public Supabase config for the browser
+  models.js      lists available video models
+  enhance.js     idea -> cinematic prompt
+  generate.js    submits a video job
+  jobs.js        polls a job, stores the video, lists the gallery
+public/
+  index.html     the whole frontend
+supabase/
+  schema.sql     table, storage buckets and policies
 ```
 
----
+## Setup
 
-## 🛠️ Getting Started
+### 1. Supabase
+1. Create a project, open **SQL Editor**, paste `supabase/schema.sql` and run it.
+2. Copy the Project URL, publishable (anon) key and secret (service role) key from **Project Settings → API**.
+3. Under **Authentication → URL Configuration**, set the Site URL and Redirect URLs to your app URL.
 
-Want to run Insideout locally? Follow these steps.
+### 2. OpenRouter
+Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). Video generation uses credits.
 
-### Prerequisites
+### 3. Deploy to Vercel
+Import the repo (preset: **Other**) and add these environment variables:
 
-- Node.js and npm
-- A Supabase account
-- An OpenRouter API key
-- Access to a compatible AI video-generation service
-- Vercel CLI
+| Name | Value |
+|---|---|
+| `OPENROUTER_API_KEY` | your OpenRouter key |
+| `SUPABASE_URL` | Supabase Project URL |
+| `SUPABASE_ANON_KEY` | publishable (anon) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret (service role) key |
+| `PROMPT_MODEL` | any OpenRouter text model, e.g. `google/gemini-2.5-flash` |
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/Janarthrs/insideout.git
-cd insideout
-```
-
-### 2. Install Dependencies
+### Run locally
 
 ```bash
 npm install
+cp .env.example .env     # fill in the values
+npm i -g vercel
+vercel dev
 ```
 
-### 3. Configure Supabase
+Open http://localhost:3000 and add that URL to the Supabase redirect list.
 
-1. Create a new Supabase project.
-2. Open the SQL Editor.
-3. Execute the database schema from `supabase/schema.sql`.
-4. Configure the `frames` storage bucket.
-5. Enable email-based authentication.
-6. Configure your application redirect URLs.
+## Cost tips
 
-### 4. Configure Environment Variables
+Clips are billed per second of video. While testing, use a cheaper model, a short length, low resolution, and keep sound off.
 
-Create a local `.env` file using `.env.example` as a reference.
+## Security
 
-```env
-OPENROUTER_API_KEY=your_openrouter_api_key
+Never commit `.env`. Keep the Supabase secret key and OpenRouter key only in Vercel environment variables. If a key leaks, delete it and create a new one.
 
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+## License
 
-PROMPT_MODEL=your_prompt_model
-```
+MIT. See [LICENSE](LICENSE).
 
-**Security:** Keep all secret credentials private. Never commit your actual `.env` file to GitHub or expose your service-role key in frontend code.
+## Author
 
-### 5. Run Locally
-
-```bash
-npx vercel dev
-```
-
-Open the local URL provided by Vercel.
-
----
-
-## ☁️ Deployment
-
-Insideout is deployed using Vercel with Supabase as its backend infrastructure.
-
-To deploy your own instance:
-
-1. Import the GitHub repository into Vercel.
-2. Configure the required environment variables.
-3. Verify Supabase authentication and redirect settings.
-4. Deploy the application.
-5. Test authentication, image uploads, prompt enhancement, and video generation.
-
----
-
-## 🔮 Future Roadmap
-
-Insideout is continuously evolving.
-
-Potential improvements include:
-
-- [ ] Expanded AI video model integrations.
-- [ ] Video download and export functionality.
-- [ ] Advanced video editing capabilities.
-- [ ] Improved generation progress tracking.
-- [ ] Enhanced video history and organization.
-- [ ] Shareable video creation links.
-- [ ] More creative controls and customization options.
-
----
-
-## 🔐 Security & Privacy
-
-- Passwordless authentication through Supabase.
-- Authenticated API requests using user access tokens.
-- Server-side handling of sensitive API credentials.
-- Cloud-based storage for uploaded reference frames.
-- Environment-based configuration for application secrets.
-
----
-
-## 🤝 Contributions
-
-Ideas, feedback, and contributions are welcome!
-
-If you're interested in improving Insideout:
-
-1. Fork this repository.
-2. Create a new feature branch.
-3. Make your changes.
-4. Commit and push your updates.
-5. Submit a Pull Request.
-
----
-
-## 👨‍💻 Developer
-
-**Janarth S R**
-
-Exploring the intersection of Artificial Intelligence, creative technology, and intuitive product experiences.
-
----
-
-<p align="center">
-  <strong>INSIDEOUT</strong>
-  <br/>
-  <em>From imagination to creation. From stillness to motion.</em>
-  <br/><br/>
-  ⭐ If you find this project interesting, consider starring the repository!
-</p>
+Built by [Janarth S R](https://github.com/Janarthsr). If you like the project, give it a star.
